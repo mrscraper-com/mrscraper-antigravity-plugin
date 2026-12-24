@@ -10,9 +10,9 @@ permissions:
   contents: read
 
 env:
-  AGY_VERSION: 1.2.17
-  AGY_URL: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.2.17-6683332533157888/linux-x64/cli_linux_x64.tar.gz
-  AGY_SHA512: d0ebe612f7cfc21c8de9e7a7a62964b2245d89ddb570d5e27e83e61a2cc76cb38e80b6eb3bdd71bef683eba027c4a97dcce4ced81f47f827763234d0cd3ec592
+  AGY_VERSION: 1.6.3
+  AGY_URL: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.3-6436761342181376/linux-x64/cli_linux_x64.tar.gz
+  AGY_SHA512: f54007ef7aaafea36535459780c4450f86bf37c402503a87d880363645400eab63fda19fcf2deb55e451bbf901968ece1590e648a91e43be3ac072314ce1104f
 
 jobs:
   validate:
@@ -31,7 +31,7 @@ jobs:
           echo "HOME=$RUNNER_TEMP/agy-home" >> "$GITHUB_ENV"
 
       - name: Validate plugin
-        run: '"$AGY" plugin validate plugins/mrscraper'
+        run: '"$AGY" plugin validate --strict plugins/mrscraper'
 
       - name: Install plugin and confirm its skills load
         env:
@@ -49,7 +49,7 @@ jobs:
           raw = open(sys.argv[1], encoding="utf-8").read()
           skills = json.loads(raw[raw.index("{"):])["command"]["data"]["skills"]
           loaded = {s["name"]: s for s in skills if s.get("plugin") == "mrscraper"}
-          expected = {f"mrscraper:{name}" for name in ("mrscraper", "mrscraper-fetch", "mrscraper-serp")}
+          expected = {f"mrscraper:{name}" for name in ("mrscraper", "mrscraper-fetch", "mrscraper-web-search")}
           missing = expected - set(loaded)
           empty = [name for name in expected & set(loaded) if not loaded[name].get("description", "").strip()]
           if missing or empty:

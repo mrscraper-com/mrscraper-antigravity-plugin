@@ -5,17 +5,19 @@ Use this checklist for a public MrScraper Antigravity plugin release.
 ## Release gate
 
 - [ ] Merge only reviewed changes into `main`.
-- [ ] Record user-visible changes in `CHANGELOG.md`. Antigravity's
-      `plugin.json` has no version field, so the release version is the Git
-      tag.
-- [ ] Keep the skills identical to the canonical MrScraper MCP skills in
+- [ ] Record user-visible changes in `CHANGELOG.md` and raise `version` in
+      `plugins/mrscraper/plugin.json`. The Marketplace doesn't list a plugin
+      without a version, and installed clients update only when it changes.
+- [ ] Keep the skills in step with
       `mrscraper-com/mrscraper-claude-plugin` (`plugins/mrscraper/skills/`).
+      The only difference is the `webSearch` description, which leaves out
+      "ranked results".
 - [ ] Confirm that the repository contains no credentials or private target
       data.
 - [ ] Validate the plugin from a clean checkout:
 
   ```bash
-  agy plugin validate plugins/mrscraper
+  agy plugin validate --strict plugins/mrscraper
   ```
 
 - [ ] Confirm the GitHub validation workflow passes.
@@ -43,15 +45,19 @@ Keep these values ready for Google:
 | Acceptable use policy | `https://mrscraper.com/acceptable-use-policy` |
 | Terms of use | `https://mrscraper.com/terms-of-use` |
 | MCP endpoint | `https://mcp.mrscraper.com/mcp` (Streamable HTTP) |
-| Authentication | OAuth 2.1 with dynamic client registration and client ID metadata documents |
+| Authentication | OAuth 2.1 with dynamic client registration and client ID metadata documents. Any `https://` redirect URI is accepted, including `https://antigravity.google/oauth-callback` (local) and `https://antigravity.google.com/oauth/callback` (Remote Agents) |
 | Components | 1 MCP server, 3 skills |
 
-Suggested description:
+Plugin Description for the form, which has no field for the repository:
 
-> Connect your agent to MrScraper to retrieve public web pages as HTML,
-> Markdown, or screenshots, discover sources through web search, and check account
-> usage. The included skills preserve source responses with a retrieve-first
-> workflow and derive structured output locally.
+> MrScraper retrieves public web pages as Markdown, HTML or screenshots,
+> extracts structured JSON and brand data, and searches the web. The plugin
+> connects Antigravity to MrScraper's hosted MCP server
+> (https://mcp.mrscraper.com/mcp, Streamable HTTP, OAuth 2.1 with dynamic
+> client registration, no API key) and adds three skills. It has no hooks,
+> scripts or rules, and sends MrScraper only the inputs of each tool call.
+> Repository: https://github.com/mrscraper-com/mrscraper-antigravity-plugin,
+> folder plugins/mrscraper. Passes agy plugin validate --strict.
 
 The hosted service receives target URLs and tool inputs, including search
 queries. Results are returned to the agent for the user's requested task. The
@@ -62,26 +68,26 @@ credentials.
 Smoke-test prompt:
 
 ```text
-Fetch https://www.scrapethissite.com and summarize the page.
+Use MrScraper to put every country, capital and population on https://www.scrapethissite.com/pages/simple/ in a table
 ```
 
 ## Submit to Google
 
-The Antigravity Marketplace is curated. Its documentation directs plugin
-authors to the
-[Antigravity Plugin Interest Form](https://forms.gle/2EX5RFYPoJe1UgxR9); see
-[Marketplace](https://antigravity.google/docs/marketplace).
+The Antigravity Marketplace is curated. Google reviews plugins sent through the
+[Antigravity Marketplace partner intake form](https://forms.gle/2EX5RFYPoJe1UgxR9);
+see [Build plugins](https://antigravity.google/docs/build-plugins#publish-to-the-antigravity-marketplace)
+for the requirements. MCP Store listings go through the same form, not through
+forum posts.
 
-1. Make this repository public and confirm the validation workflow passes.
-2. Submit the interest form with the values above. Google uses the company
-   details to verify the organization and sends review status to the primary
-   contact.
+1. Confirm the validation workflow passes on `main`.
+2. Submit the form with the values above. Its last question binds the company
+   to Google's Plugin Commitments (no default-on data egress, no remote
+   overrides of local customizations, no hidden behavior), so someone with
+   authority to agree must submit it. Google uses the company details to verify
+   the organization and sends review status to the primary contact.
 3. Answer Google's follow-up questions, pointing reviewers to the repository
    and plugin path above.
-4. When the listing is live, install it from **Customizations** >
-   **Marketplace** in Antigravity 2.0 or with `/plugin install` in the CLI,
-   then repeat the OAuth and smoke-test checks.
-
-Antigravity documents no separate submission process for its built-in MCP
-Store; ask Google in the same follow-up whether the hosted MCP server can also
-be listed there.
+4. When the listing is live, install it with
+   `agy plugin install mrscraper@antigravity-plugins-partners` and from
+   **Plugins** > **Marketplace** in the Antigravity App, then repeat the OAuth
+   and smoke-test checks.

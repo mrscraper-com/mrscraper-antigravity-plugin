@@ -1,4 +1,30 @@
 {
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "mrscraper",
-  "description": "Connect Antigravity to MrScraper to retrieve web pages as HTML, Markdown, or screenshots, discover pages through web search, and check account usage."
+  "displayName": "MrScraper",
+  "version": "0.7.0",
+  "description": "Retrieve web pages as Markdown, HTML or screenshots, extract structured JSON and brand data, and search the web with MrScraper.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Use MrScraper to put every country, capital and population on https://www.scrapethissite.com/pages/simple/ in a table",
+    "Extract the plans, prices and limits from https://mrscraper.com/pricing as JSON with MrScraper",
+    "Get the brand colors, fonts and logos of https://www.python.org with MrScraper"
+  ],
+  "author": {
+    "name": "MrScraper",
+    "url": "https://mrscraper.com"
+  },
+  "homepage": "https://docs.mrscraper.com/docs/getting-started/mcp-server#google-antigravity",
+  "repository": "https://github.com/mrscraper-com/mrscraper-antigravity-plugin",
+  "license": "MIT",
+  "keywords": [
+    "mrscraper",
+    "web-scraping",
+    "web-search",
+    "data-extraction",
+    "structured-data",
+    "markdown",
+    "screenshots",
+    "mcp"
+  ]
 }
