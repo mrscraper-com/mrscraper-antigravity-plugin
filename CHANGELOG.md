@@ -1,8 +1,27 @@
 # Changelog
 
 All notable changes to the MrScraper Antigravity plugin are documented here.
-The project follows [Semantic Versioning](https://semver.org/); each release is
-a Git tag because Antigravity's `plugin.json` has no version field.
+The project follows [Semantic Versioning](https://semver.org/). Each release is
+a Git tag that matches `version` in `plugins/mrscraper/plugin.json`.
+
+## 0.7.0 - 2026-12-24
+
+- Ready for the Antigravity Marketplace, which doesn't list a plugin without a
+  version. `plugin.json` has every field the Marketplace asks for (`version`,
+  `displayName`, `logo`, `suggestedPrompts`, `author`) and passes
+  `agy plugin validate --strict`. The plugin has its own README for the
+  Marketplace detail page.
+- `mcp_config.json` sets `timeoutSeconds` to 370. Antigravity stops a tool call
+  after 180 seconds by default, and MrScraper can wait up to 360 for a slow
+  page.
+- Renamed the `mrscraper-serp` skill to `mrscraper-web-search`.
+- The skills match the MrScraper Claude 0.7.0 plugin. They no longer describe
+  `cookies` or `warmStart`, and tell the agent to stop when a page requires
+  signing in or the site refuses the request.
+- Web search is described as "Search the web and return titles, URLs,
+  descriptions, and sources."
+- The README installs the plugin with one command from GitHub and follows the
+  current sign-in steps.
 
 ## 0.6.0 - 2026-12-01
 

@@ -1,7 +1,8 @@
 {
   "mcpServers": {
     "mrscraper": {
-      "serverUrl": "https://mcp.mrscraper.com/mcp"
+      "serverUrl": "https://mcp.mrscraper.com/mcp",
+      "timeoutSeconds": 370
     }
   }
 }
