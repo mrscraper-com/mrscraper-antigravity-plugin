@@ -1,21 +1,22 @@
 # MrScraper for Google Antigravity
 
-MrScraper connects Google Antigravity to a hosted MCP server for retrieving
-public web pages as HTML, Markdown, or screenshots, web search, and
-account usage. The plugin also includes three focused skills that help the
-agent choose the right workflow and preserve raw page content.
+MrScraper connects Google Antigravity to a hosted MCP server that retrieves
+public web pages as Markdown, HTML, or screenshots, extracts structured JSON and
+brand data, searches the web, and shows account usage. The plugin also includes
+three focused skills that help the agent choose the right workflow and preserve
+raw page content.
 
 ## What this plugin adds
 
 - The hosted Streamable HTTP endpoint at `https://mcp.mrscraper.com/mcp`.
 - OAuth 2.1 authentication through Antigravity's MCP client; no credential is
   stored in this repository.
-- Three skills: `mrscraper`, `mrscraper-fetch`, and `mrscraper-serp`.
+- Three skills: `mrscraper`, `mrscraper-fetch`, and `mrscraper-web-search`.
 - A retrieve-first workflow that keeps raw page responses available for
   analysis, verification, and follow-up transformations.
 
-The plugin works in Antigravity 2.0, the Antigravity CLI (`agy`), and the
-standalone Antigravity IDE.
+The plugin works in the Antigravity App, the Antigravity CLI (`agy`), and the
+Antigravity IDE.
 
 ## Requirements
 
@@ -25,35 +26,25 @@ standalone Antigravity IDE.
 
 ## Install
 
-Clone this repository first:
-
 ```bash
-git clone --depth 1 https://github.com/mrscraper-com/mrscraper-antigravity-plugin.git
-```
-
-### Antigravity CLI
-
-```bash
-agy plugin install ./mrscraper-antigravity-plugin/plugins/mrscraper
+agy plugin install https://github.com/mrscraper-com/mrscraper-antigravity-plugin
 agy plugin list
 ```
 
-The CLI copies the plugin to `~/.gemini/config/plugins/mrscraper/`, the shared
-configuration directory that Antigravity 2.0 and the Antigravity IDE also read.
+The CLI installs the plugin in `~/.gemini/config/plugins/mrscraper/`, which the
+Antigravity App and the Antigravity IDE also read. Restart them, then confirm
+that MrScraper appears under **Plugins** > **Installed**.
 
-### Antigravity 2.0 and Antigravity IDE
-
-Copy the plugin folder to the global plugin directory to use it in every
-workspace:
+Without the CLI, clone this repository and copy the plugin folder:
 
 ```bash
+git clone --depth 1 https://github.com/mrscraper-com/mrscraper-antigravity-plugin.git
 mkdir -p ~/.gemini/config/plugins
 cp -R mrscraper-antigravity-plugin/plugins/mrscraper ~/.gemini/config/plugins/
 ```
 
 To enable it for one project only, copy the folder to
-`.agents/plugins/mrscraper/` in that workspace instead. Restart Antigravity,
-then confirm that MrScraper appears under **Customizations**.
+`.agents/plugins/mrscraper/` in that workspace instead.
 
 ## Sign in
 
@@ -61,21 +52,20 @@ Antigravity must authorize the hosted MCP server once before the agent can use
 its tools. MrScraper supports dynamic client registration, so no client ID or
 secret is required.
 
-- **Antigravity 2.0 and Antigravity IDE:** open Agent settings with `Cmd` + `,`
-  (macOS) or `Ctrl` + `,` (Windows and Linux), go to **Customizations**, and
-  select **Authenticate** next to the MrScraper server.
-- **Antigravity CLI:** run `/mcp`, select the MrScraper server, and choose
-  **Authenticate**.
+- **Antigravity App:** open **Plugins** > **Installed**, select MrScraper, and
+  choose **Sign in**.
+- **Antigravity CLI:** run `/plugin`, expand MrScraper under **Installed**, and
+  choose **Sign in**.
 
-Approve access on the MrScraper consent page in your browser, copy the
-authorization code that the browser then shows, paste it back into
-Antigravity, and submit it. Antigravity stores and refreshes the resulting
-tokens. Never paste OAuth tokens or API keys into the chat.
+Approve access on the MrScraper consent page in your browser. If Antigravity
+asks for an authorization code, copy it from the browser and paste it into the
+sign-in field. Antigravity stores and refreshes the resulting tokens. Never
+paste OAuth tokens or API keys into the chat.
 
 ## Try it
 
 ```text
-Fetch https://www.scrapethissite.com and summarize the page.
+Use MrScraper to put every country, capital and population on https://www.scrapethissite.com/pages/simple/ in a table
 ```
 
 The connection should expose these MCP tools:
@@ -88,7 +78,7 @@ The connection should expose these MCP tools:
 | `getScreenshot` | Capture a base64 PNG screenshot of the full page, the first viewport, or a custom viewport. Browser rendering is always enabled. |
 | `scrapeBrand` | Extract a website's colors, typography, logos, and social links as JSON. |
 | `scrapeJson` | Extract structured JSON from a page using a natural-language prompt. |
-| `webSearch` | Search the web and return ranked results with titles, URLs, descriptions, and sources. |
+| `webSearch` | Search the web and return titles, URLs, descriptions, and sources. |
 
 Antigravity asks for approval before running MCP tools unless your permission
 policy allows them. In the CLI, the skills are also available as slash
@@ -116,20 +106,19 @@ Antigravity IDE, open it from **…** > **MCP Servers** > **Manage MCP Servers**
 {
   "mcpServers": {
     "mrscraper": {
-      "serverUrl": "https://mcp.mrscraper.com/mcp"
+      "serverUrl": "https://mcp.mrscraper.com/mcp",
+      "timeoutSeconds": 370
     }
   }
 }
 ```
 
-From the CLI, the same entry can be written with:
+`timeoutSeconds` matters for slow pages: Antigravity stops a tool call after 180
+seconds by default, and MrScraper can wait up to 360.
 
-```bash
-agy mcp add mrscraper https://mcp.mrscraper.com/mcp
-```
-
-Antigravity requires `serverUrl` for remote servers. Then sign in as described
-above.
+`agy mcp add mrscraper https://mcp.mrscraper.com/mcp` writes the same entry
+without `timeoutSeconds`. Then authenticate with `/mcp` in the CLI, or under
+**Plugins** > **Installed** > **MCP Servers** in the Antigravity App.
 
 ### API key fallback
 
@@ -162,7 +151,7 @@ Or edit `~/.gemini/config/mcp_config.json` directly:
 ```
 
 If you use the API key fallback, skip the plugin, whose server uses OAuth, and
-copy only its skills to `~/.gemini/config/skills/`, which Antigravity 2.0, the
+copy only its skills to `~/.gemini/config/skills/`, which the Antigravity App, the
 IDE, and the CLI all read, or to `.agents/skills/` in one workspace:
 
 ```bash
@@ -183,16 +172,15 @@ Review MrScraper's [MCP documentation](https://docs.mrscraper.com/docs/getting-s
 
 ## Update or remove
 
-Pull the latest version and reinstall the plugin:
+Install it again to get the latest version:
 
 ```bash
-git -C mrscraper-antigravity-plugin pull
-agy plugin install ./mrscraper-antigravity-plugin/plugins/mrscraper
+agy plugin install https://github.com/mrscraper-com/mrscraper-antigravity-plugin
 ```
 
 Disable or remove it with `agy plugin disable mrscraper` or
-`agy plugin uninstall mrscraper`, or use the toggle and **Uninstall** action in
-**Customizations** > **Installed**.
+`agy plugin uninstall mrscraper`, or from its **⋮** menu under **Plugins** >
+**Installed**.
 
 ## Support and security
 
@@ -205,7 +193,9 @@ Disable or remove it with `agy plugin disable mrscraper` or
 
 ```text
 plugins/mrscraper/
-├── plugin.json
+├── plugin.json       manifest, shown on the Marketplace card
+├── README.md         shown on the Marketplace detail page
+├── assets/logo.svg
 ├── mcp_config.json
 └── skills/
 ```
@@ -213,10 +203,11 @@ plugins/mrscraper/
 Validate the plugin before a release:
 
 ```bash
-agy plugin validate plugins/mrscraper
+agy plugin validate --strict plugins/mrscraper
 ```
 
-The skills are copied from the canonical MrScraper MCP skills. Record
+The skills are copied from the MrScraper Claude plugin, except that they
+describe `webSearch` without "ranked results". Record
 user-visible changes in [CHANGELOG.md](CHANGELOG.md) and use
 [PUBLISHING.md](PUBLISHING.md) for the release and Antigravity Marketplace
 submission checklist.
